@@ -1,0 +1,119 @@
+﻿
+@{
+    ViewData["Title"] = "Template";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Template Creator</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .container {
+            margin-top: 20px;
+        }
+
+        .preview-box {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #ffffff;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+        }
+
+        .attachment-list {
+            list-style-type: none;
+            padding: 0;
+        }
+
+            .attachment-list li {
+                margin-bottom: 10px;
+            }
+
+            .attachment-list img {
+                max-width: 100%;
+                height: auto;
+                display: block;
+                margin-top: 10px;
+            }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2 class="text-center">Email Template Creator</h2>
+        <form id="emailForm">
+            <div class="form-group">
+                <label for="subject">Subject</label>
+                <input type="text" class="form-control" id="subject" required>
+            </div>
+            <div class="form-group">
+                <label for="content">Content</label>
+                <textarea class="form-control" id="content" rows="5" required></textarea>
+            </div>
+            <div class="form-group">
+                <label for="attachment">Attachments</label>
+                <input type="file" class="form-control-file" id="attachment" multiple>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="createTemplate()">Create Template</button>
+        </form>
+
+        <div class="preview-box" id="previewBox">
+            <h4 class="text-center">Preview</h4>
+            <div id="previewContent">
+                <!-- Preview content will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function createTemplate() {
+            const subject = document.getElementById('subject').value;
+            const content = document.getElementById('content').value;
+            const attachmentInput = document.getElementById('attachment');
+            const attachments = Array.from(attachmentInput.files);
+
+            const previewBox = document.getElementById('previewBox');
+            const previewContent = document.getElementById('previewContent');
+
+            let attachmentListHtml = '';
+            if (attachments.length > 0) {
+                attachmentListHtml = '<h5>Attachments:</h5><ul class="attachment-list">';
+                attachments.forEach(file => {
+                    const fileType = file.type;
+                    if (fileType.startsWith('image/')) {
+                        const reader = new FileReader();
+                        reader.onload = function (e) {
+                            attachmentListHtml += `<li>${file.name}<br><img src="${e.target.result}" alt="${file.name}"></li>`;
+                            previewContent.innerHTML = `
+                                        <h3>${subject}</h3>
+                                        <p>${content}</p>
+                                        ${attachmentListHtml}
+                                    `;
+                        }
+                        reader.readAsDataURL(file);
+                    } else {
+                        attachmentListHtml += `<li>${file.name}</li>`;
+                    }
+                });
+                attachmentListHtml += '</ul>';
+            }
+
+            previewContent.innerHTML = `
+                        <h3>${subject}</h3>
+                        <p>${content}</p>
+                        ${attachmentListHtml}
+                    `;
+
+            previewBox.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
+
+

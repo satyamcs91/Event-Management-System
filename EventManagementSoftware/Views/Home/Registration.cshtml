@@ -1,0 +1,159 @@
+﻿
+@{
+    ViewData["Title"] = "Registration";
+}
+
+
+
+<div id="mainGridContainer"></div>
+
+<!-- Add a modal for adding/updating records -->
+<div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editModalLabel">Edit Record</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="editForm">
+                    <!-- Form fields will be populated dynamically -->
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="saveButton">Save changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+
+    .dx-header-row {
+        font-weight: 600;
+        background: #007bff; /* Bootstrap primary color */
+        color: white; /* Text color to ensure readability */
+        /*text-align: center;*/ /* Center align text in header */
+    }
+
+    .dx-datagrid-headers .dx-datagrid-table .dx-row > td {
+        border: 1px solid #ddd; /* Add border to each cell */
+    }
+
+    .dx-datagrid .dx-datagrid-rowsview .dx-row > td {
+        border: 1px solid #ddd; /* Add border to each cell */
+    }
+
+    .dx-datagrid .dx-row-alt {
+        background-color: #f9f9f9; /* Alternate row color */
+    }
+</style>
+
+<link href="https://cdn3.devexpress.com/jslib/23.2.6/css/dx.material.blue.light.css" rel="stylesheet" />
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<script src="https://cdn3.devexpress.com/jslib/24.1.4/js/dx.all.js"></script>
+
+<script>
+    $(function () {
+        let mainGridData = [
+            {
+                ID: 1,
+                Name: "John Doe",
+                AdhaarNumber: "1234-5678-9012",
+                MobNo: "9876543210",
+                Department: "HR",
+                Designation: "Manager",
+                Address: "123 Main St",
+                Status: "Approved",
+                FamilyMembers: [
+                    { Name: "Jane Doe", Relation: "Spouse", AdhaarNumber: "1234-5678-9013" },
+                    { Name: "Johnny Doe", Relation: "Child", AdhaarNumber: "1234-5678-9014" }
+                ]
+            }
+        ];
+
+        $("#mainGridContainer").dxDataGrid({
+            dataSource: mainGridData,
+            keyExpr: "ID",
+            showBorders: true,
+            editing: {
+                mode: "popup",
+                allowUpdating: true,
+                allowDeleting: true,
+                allowAdding: true
+            },
+            columns: [
+                { dataField: "Name", caption: "Name" },
+                { dataField: "AdhaarNumber", caption: "Adhaar Number" },
+                { dataField: "MobNo", caption: "Mobile Number" },
+                { dataField: "Department", caption: "Department" },
+                { dataField: "Designation", caption: "Designation" },
+                { dataField: "Address", caption: "Address" },
+                {
+                    dataField: "Status",
+                    caption: "Status",
+                    width: 200,
+                    cellTemplate: function (container, options) {
+                        const status = options.value;
+                        let labelClass = "badge badge-secondary";
+                        if (status === "Pending") {
+                            labelClass = "badge badge-warning";
+                        } else if (status === "Approved") {
+                            labelClass = "badge badge-success";
+                        }
+                        else if (status === "Rejected") {
+                            labelClass = "badge badge-danger";
+                        }
+                        $("<span>")
+                            .addClass(labelClass)
+                            .text(status)
+                            .appendTo(container);
+                    }
+                },
+            ],
+            masterDetail: {
+                enabled: true,
+                template: function (container, options) {
+                    $("<div>")
+                        .dxDataGrid({
+                            dataSource: options.data.FamilyMembers,
+                            columns: [
+                                { dataField: "Name", caption: "Name" },
+                                { dataField: "Relation", caption: "Relation" },
+                                { dataField: "AdhaarNumber", caption: "Adhaar Number" }
+                            ],
+                            editing: {
+                                mode: "popup",
+                                allowUpdating: true,
+                                allowDeleting: true,
+                                allowAdding: true
+                            },
+                            showBorders: true
+                        }).appendTo(container);
+                }
+            }
+        });
+
+        $("#saveButton").on("click", function () {
+            let formData = $("#editForm").serializeArray();
+            let record = {};
+            formData.forEach(field => {
+                record[field.name] = field.value;
+            });
+            // Process the record (add/update)
+            $("#editModal").modal('hide');
+        });
+
+        // This is a placeholder for setting up the form fields dynamically based on the selected record.
+        $("#mainGridContainer").on("click", ".dx-link-edit", function (e) {
+            let rowIndex = $(e.currentTarget).closest("tr").index();
+            let record = mainGridData[rowIndex];
+            // Populate form with record data...
+            $("#editModal").modal('show');
+        });
+    });
+
+</script>
